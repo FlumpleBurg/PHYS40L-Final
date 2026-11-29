@@ -2,7 +2,7 @@
 
 #define WINDOW_W 800
 #define WINDOW_H 600
-#define SCALE_FACTOR 90
+#define SCALE_FACTOR 150
 
 #define DELTA_TIME 0.03
 #define GRAVITY 9.8
@@ -83,8 +83,8 @@ public:
             break;
 
         case 2:
-            std::cout << (physicsTime / DELTA_TIME) << std::endl;
-            // position.x = data[(physicsTime / DELTA_TIME)];
+            position.x = data[static_cast<int>(physicsTime / DELTA_TIME)];
+            std::cout << static_cast<int>(physicsTime / DELTA_TIME) << std::endl;
 
         default:
             std::cout << "Calculations for cart ID do not exist yet\n";
@@ -151,8 +151,8 @@ int main() {
     // Initialize the carts
     Cart cart1{BLUE,   Vector2{-2, -0.05}, 0.0f, 0},
          cart2{GREEN,  Vector2{ 2, -0.05}, 0.0f, 1},
-         cart3{RED,    Vector2{-2,  0.05}, 0.0f, 1},
-         cart4{ORANGE, Vector2{ 2,  0.05}, 0.0f, 1};
+         cart3{RED,    Vector2{-2,  0.05}, 0.0f, 2},
+         cart4{ORANGE, Vector2{ 2,  0.05}, 0.0f, 2};
 
     while(!WindowShouldClose()) {
 
@@ -189,10 +189,10 @@ int main() {
             }
 
             // Draw the carts
-            DrawRectangleV(cart1.onScreenPos, cart1.onScreenSize, cart1.color);
-            DrawRectangleV(cart2.onScreenPos, cart2.onScreenSize, cart2.color);
+            //DrawRectangleV(cart1.onScreenPos, cart1.onScreenSize, cart1.color);
+            //DrawRectangleV(cart2.onScreenPos, cart2.onScreenSize, cart2.color);
             DrawRectangleV(cart3.onScreenPos, cart3.onScreenSize, cart3.color);
-            DrawRectangleV(cart4.onScreenPos, cart4.onScreenSize, cart4.color);
+            //DrawRectangleV(cart4.onScreenPos, cart4.onScreenSize, cart4.color);
             // std::cout << cart1.onScreenSize.x << ", " << cart1.onScreenSize.y << std::endl;
             // std::cout << cart1.onScreenPos.x << ", " << cart1.onScreenPos.y << std::endl;
 
