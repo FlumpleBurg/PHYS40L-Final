@@ -35,6 +35,8 @@ float modX = 0.0f;
 
 int i = 1;
 
+std::vector<float> ticks1, ticks2;
+
 class Cart {
 
 public:
@@ -78,6 +80,8 @@ public:
             position.x = data[i] - data[0];
             // std::cout << static_cast<int>(physicsTime / DELTA_TIME) << std::endl;
             expX = position.x;
+
+            if (i % 5 == 0) ticks1.push_back(position.x);
             break;
             
 
@@ -113,6 +117,8 @@ public:
             // std::cout << "Acceleration: " << acceleration << " Velocity: " << velocity << " Position: " << position.x << std::endl;
             modX = position.x;
             if (velocity <= 0.0f) acceleration = 0.0f;
+
+            if (i % 5 == 0) ticks2.push_back(position.x);
             break;
 
         case 2:
@@ -136,16 +142,35 @@ public:
 
     void draw() {
 
+        std::string cartLabel;
+
         switch (id) {
 
         case 0:
-            DrawRectangleV(onScreenPos, onScreenSize, color);
-            //DrawText();
+            cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
+            for (float n : ticks1) {
+
+                DrawCircleV(onScreenPositionConversion(Vector2{n + (CART_WIDTH / 2), 0.07}), 2, BLACK);
+
+            }
+            break;
+
+        case 1:
+            cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
+            for (float n : ticks2) {
+
+                DrawCircleV(onScreenPositionConversion(Vector2{n + (CART_WIDTH / 2), -0.16}), 2, BLACK);
+
+            }
             break;
         
         default:
+            cartLabel = std::to_string(CART_MODEL_B_MASS) + "g";
             break;
         }
+
+        DrawRectangleV(onScreenPos, onScreenSize, color);
+        DrawText(cartLabel.c_str(), onScreenPos.x + 10, onScreenPos.y + 25, 20, LIGHTGRAY);
 
     }
 
@@ -210,10 +235,10 @@ int main() {
         postCollisionMod = false;
 
         // Initialize the carts
-        Cart cart1{BLUE,   Vector2{0,  0.05}, 0},
-             cart2{GREEN,  Vector2{0, -0.05}, 1};
-        Cart cart3{RED,    Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]),  0.05}, 2},
-             cart4{ORANGE, Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]), -0.05}, 3};
+        Cart cart1{BLUE,      Vector2{0,  0.05}, 0},
+             cart2{DARKGREEN, Vector2{0, -0.05}, 1};
+        Cart cart3{DARKBLUE,  Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]),  0.05}, 2},
+             cart4{DARKBLUE,  Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]), -0.05}, 3};
 
         for(i = 1; i < sizeof(cart1.data) / sizeof(cart1.data[0]); i++) {
 
@@ -242,35 +267,33 @@ int main() {
                 // Axes
                 DrawLineV(onScreenPositionConversion(Vector2{0, 100}), onScreenPositionConversion(Vector2{0, -100}), BLACK);
                 DrawLineV(onScreenPositionConversion(Vector2{100, 0}), onScreenPositionConversion(Vector2{-100, 0}), BLACK);
-                for (float i = -10; i <= 10; i++) {
+                for (int i = -10; i <= 10; i++) {
 
+                    std::string label;
+                    if (i % 10 == 0) {
+
+                        label = std::to_string(i / 10) + "m";
+                        DrawText(label.c_str(), onScreenPositionConversion(Vector2{i / 10, 0}).x + 10, onScreenPositionConversion(Vector2{0, 0.01}).y, 30, LIGHTGRAY);
+
+                    }
                     DrawLineV(onScreenPositionConversion(Vector2{i, -0.03}), onScreenPositionConversion(Vector2{i, 0.03}), BLACK);
                     DrawLineV(onScreenPositionConversion(Vector2{-0.03, i}), onScreenPositionConversion(Vector2{0.03, i}), BLACK);
                     // std::cout << "Start: <" << onScreenPositionConversion(Vector2{i, -2}).x << ", " << onScreenPositionConversion(Vector2{i, -2}).y;
 
                 }
 
+                DrawText("Experimental", onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0, -0.05}).y, 30, LIGHTGRAY);
+                DrawText("Model",        onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0,  0.01}).y, 30, LIGHTGRAY);
+
                 // Draw the carts
                 cart1.draw();
-                //DrawRectangleV(cart1.onScreenPos, cart1.onScreenSize, cart1.color);
-                DrawRectangleV(cart2.onScreenPos, cart2.onScreenSize, cart2.color);
-                DrawRectangleV(cart3.onScreenPos, cart3.onScreenSize, cart3.color);
-                DrawRectangleV(cart4.onScreenPos, cart4.onScreenSize, cart4.color);
+                cart2.draw();
+                cart3.draw();
+                cart4.draw();
                 // std::cout << cart1.onScreenSize.x << ", " << cart1.onScreenSize.y << std::endl;
                 // std::cout << cart1.onScreenPos.x << ", " << cart1.onScreenPos.y << std::endl;
 
             EndDrawing();
-
-            std::cout << i;
-            if (i % 5 == 0) {
-
-                std::cout << " pp time\n";
-
-            } else {
-
-                std::cout << std::endl;
-
-            }
 
             if (WindowShouldClose()) {
 
