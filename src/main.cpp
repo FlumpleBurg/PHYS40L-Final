@@ -88,11 +88,11 @@ public:
         case 1:
             if (!ihateeverything && postCollisionMod) {
 
-                // std::cout << velocity << "m/s -> ";
+                std::cout << velocity << "m/s -> ";
 
                 velocity = (velocity * CART_MODEL_A_MASS) / (CART_MODEL_A_MASS + CART_MODEL_B_MASS);
 
-                // std::cout << velocity << "m/s" << std::endl;
+                std::cout << velocity << "m/s" << std::endl;
 
                 ihateeverything = true;
 
