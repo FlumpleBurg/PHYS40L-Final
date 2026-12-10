@@ -2,8 +2,8 @@
 
 #define WINDOW_W 1200
 #define WINDOW_H 800
-#define SCALE_FACTOR 700
-#define VIEWPORT_OFFSET_H -350
+#define SCALE_FACTOR 1200
+#define VIEWPORT_OFFSET_H -200
 #define VIEWPORT_OFFSET_V 0
 
 #define DELTA_TIME 0.03 // seconds
@@ -21,6 +21,8 @@
 #define CART_MODEL_HIT_POS 0.320362 // meters
 
 #include <iostream>
+#include <format>
+#include <string>
 #include <fstream>
 #include <vector>
 #include <raylib.h>
@@ -29,7 +31,11 @@ float physicsTime = 0.0f;
 
 // This is a really hacky way of doing this but I'm gonna make it work
 bool postCollisionExp = false;
+float velocityDeltasExp[3] = {0.07073289252, 0.06928811728, 0.00144477524};
+std::string velocityLabelExp = std::to_string(velocityDeltasExp[0]) + "m/s -> " + std::to_string(velocityDeltasExp[1]) + "m/s | Δ" + std::to_string(velocityDeltasExp[2]) + "m/s";
 bool postCollisionMod = false;
+float velocityDeltasMod[3];
+std::string velocityLabelMod = "";
 float expX = 0.0f;
 float modX = 0.0f;
 
@@ -73,13 +79,17 @@ public:
     void update() {
 
         // Physics related stuff
+        float iminpain = position.x;
         switch (id) {
 
         case 0:
             // position.x = data[static_cast<int>(physicsTime / DELTA_TIME)];
+            
             position.x = data[i] - data[0];
+            velocity = (position.x - iminpain) / DELTA_TIME;
             // std::cout << static_cast<int>(physicsTime / DELTA_TIME) << std::endl;
             expX = position.x;
+            // std::cout << velocity << std::endl;
 
             if (i % 5 == 0) ticks1.push_back(position.x);
             break;
@@ -122,11 +132,31 @@ public:
             break;
 
         case 2:
-            if (postCollisionExp) position.x = expX + CART_WIDTH;
+            if (postCollisionExp) {
+
+                
+                position.x = expX + CART_WIDTH;
+                velocity = (position.x - iminpain) / DELTA_TIME;
+
+            } else {
+
+                velocity = 0.0f;
+
+            }
             break;
 
         case 3:
-            if (postCollisionMod) position.x = modX + CART_WIDTH;
+            if (postCollisionMod) {
+
+                
+                position.x = modX + CART_WIDTH;
+                velocity = (position.x - iminpain) / DELTA_TIME;
+
+            } else {
+
+                velocity = 0.0f;
+
+            }
             break;
 
         default:
@@ -143,23 +173,36 @@ public:
     void draw() {
 
         std::string cartLabel;
+        std::string velocityData;
 
         switch (id) {
 
         case 0:
+            if (!postCollisionExp) {
+
+                velocityData = std::to_string(velocity) + "m/s";
+
+            } else {
+
+                velocityData = velocityLabelExp;
+
+            }
+
             cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
             for (float n : ticks1) {
 
-                DrawCircleV(onScreenPositionConversion(Vector2{n + (CART_WIDTH / 2), 0.07}), 2, BLACK);
+                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), 0.07}), 2, BLACK);
 
             }
+
+            // DrawText(velocityData.c_str(), 100, 20, 40, LIGHTGRAY);
             break;
 
         case 1:
             cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
             for (float n : ticks2) {
 
-                DrawCircleV(onScreenPositionConversion(Vector2{n + (CART_WIDTH / 2), -0.16}), 2, BLACK);
+                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), -0.16}), 2, BLACK);
 
             }
             break;
@@ -169,6 +212,7 @@ public:
             break;
         }
 
+        cartLabel = cartLabel + "\n" + std::to_string(velocity) + "m/s";
         DrawRectangleV(onScreenPos, onScreenSize, color);
         DrawText(cartLabel.c_str(), onScreenPos.x + 10, onScreenPos.y + 25, 20, LIGHTGRAY);
 
@@ -228,6 +272,19 @@ int main() {
 
     SetTargetFPS(60);
 
+    // Handle the video stuff
+    // FILE* ffmpeg = _popen(
+    //     "ffmpeg -y -f rawvideo -pix_fmt rgba -s 1200x800 -r 60 -i - "
+    //     "-c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p output.mp4",
+    //     "wb"
+    // );
+
+    FILE* ffmpeg = _popen(
+        "ffmpeg -y -f rawvideo -pix_fmt rgba -s 1200x800 -r 60 -i - "
+        "-c:v libx264 -crf 10 -preset slow -pix_fmt yuv444p output.mp4",
+        "wb"
+    );
+
     //while (true) {
 
         double lastTime = GetTime();
@@ -267,17 +324,17 @@ int main() {
                 // Axes
                 DrawLineV(onScreenPositionConversion(Vector2{0, 100}), onScreenPositionConversion(Vector2{0, -100}), BLACK);
                 DrawLineV(onScreenPositionConversion(Vector2{100, 0}), onScreenPositionConversion(Vector2{-100, 0}), BLACK);
-                for (int i = -10; i <= 10; i++) {
+                for (float f = -10; f <= 10; f++) {
 
                     std::string label;
-                    if (i % 10 == 0) {
+                    if (static_cast<int>(f * 10) % 25 == 0) {
 
-                        label = std::to_string(i / 10) + "m";
-                        DrawText(label.c_str(), onScreenPositionConversion(Vector2{i / 10, 0}).x + 10, onScreenPositionConversion(Vector2{0, 0.01}).y, 30, LIGHTGRAY);
+                        label = std::format("{}", f / 10); + "m";
+                        DrawText(label.c_str(), onScreenPositionConversion(Vector2{f / 10, 0}).x + 10, onScreenPositionConversion(Vector2{0, 0.01}).y, 30, LIGHTGRAY);
 
                     }
-                    DrawLineV(onScreenPositionConversion(Vector2{i, -0.03}), onScreenPositionConversion(Vector2{i, 0.03}), BLACK);
-                    DrawLineV(onScreenPositionConversion(Vector2{-0.03, i}), onScreenPositionConversion(Vector2{0.03, i}), BLACK);
+                    DrawLineV(onScreenPositionConversion(Vector2{f / 10.0f, -0.03}), onScreenPositionConversion(Vector2{f / 10.0f, 0.03}), BLACK);
+                    DrawLineV(onScreenPositionConversion(Vector2{-0.03, f / 10.0f}), onScreenPositionConversion(Vector2{0.03, f / 10.0f}), BLACK);
                     // std::cout << "Start: <" << onScreenPositionConversion(Vector2{i, -2}).x << ", " << onScreenPositionConversion(Vector2{i, -2}).y;
 
                 }
@@ -295,6 +352,14 @@ int main() {
 
             EndDrawing();
 
+            if (ffmpeg) {
+
+                Image frame = LoadImageFromScreen();
+                fwrite(frame.data, 1, WINDOW_W * WINDOW_H * 4, ffmpeg);
+                UnloadImage(frame); // Crucial to prevent memory leaks
+
+            }
+
             if (WindowShouldClose()) {
 
                 goto close_program;
@@ -307,6 +372,7 @@ int main() {
 
     close_program:
     modelData.close();
+    if (ffmpeg) _pclose(ffmpeg);
     TakeScreenshot("output.png");
     CloseWindow();
     return 0;
