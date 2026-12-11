@@ -1,4 +1,9 @@
-#define BACKGROUND_COLOR CLITERAL(Color){ 80, 80, 86, 255 }
+#define BACKGROUND_COLOR CLITERAL(Color){ 24, 24, 24, 255 }
+#define CART_COLOR_1 CLITERAL(Color){ 119, 202, 200, 255 }
+#define CART_COLOR_2 CLITERAL(Color){ 172, 66, 66, 255 }
+#define CART_COLOR_3 CLITERAL(Color){ 144, 169, 89, 255 }
+#define MAIN_COLOR CLITERAL(Color){ 216, 216, 216, 255}
+#define SECONDARY_COLOR CLITERAL(Color){ 168, 168, 168, 255}
 
 #define WINDOW_W 1200
 #define WINDOW_H 800
@@ -191,7 +196,7 @@ public:
             cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
             for (float n : ticks1) {
 
-                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), 0.07}), 2, BLACK);
+                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), 0.07}), 2, SECONDARY_COLOR);
 
             }
 
@@ -202,7 +207,7 @@ public:
             cartLabel = std::to_string(CART_MODEL_A_MASS) + "g";
             for (float n : ticks2) {
 
-                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), -0.16}), 2, BLACK);
+                DrawCircleV(onScreenPositionConversion(Vector2{static_cast<float>(n + (CART_WIDTH / 2)), -0.16}), 2, SECONDARY_COLOR);
 
             }
             break;
@@ -214,7 +219,7 @@ public:
 
         cartLabel = cartLabel + "\n" + std::to_string(velocity) + "m/s";
         DrawRectangleV(onScreenPos, onScreenSize, color);
-        DrawText(cartLabel.c_str(), onScreenPos.x + 10, onScreenPos.y + 25, 20, LIGHTGRAY);
+        DrawText(cartLabel.c_str(), onScreenPos.x + 10, onScreenPos.y + 25, 20, BACKGROUND_COLOR);
 
     }
 
@@ -292,10 +297,10 @@ int main() {
         postCollisionMod = false;
 
         // Initialize the carts
-        Cart cart1{BLUE,      Vector2{0,  0.05}, 0},
-             cart2{DARKGREEN, Vector2{0, -0.05}, 1};
-        Cart cart3{DARKBLUE,  Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]),  0.05}, 2},
-             cart4{DARKBLUE,  Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]), -0.05}, 3};
+        Cart cart1{CART_COLOR_1, Vector2{0,  0.05}, 0},
+             cart2{CART_COLOR_2, Vector2{0, -0.05}, 1};
+        Cart cart3{CART_COLOR_3, Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]),  0.05}, 2},
+             cart4{CART_COLOR_3, Vector2{static_cast<float>(CART_MODEL_HIT_POS + CART_WIDTH - cart1.data[0]), -0.05}, 3};
 
         for(i = 1; i < sizeof(cart1.data) / sizeof(cart1.data[0]); i++) {
 
@@ -322,25 +327,25 @@ int main() {
                 ClearBackground(BACKGROUND_COLOR);
 
                 // Axes
-                DrawLineV(onScreenPositionConversion(Vector2{0, 100}), onScreenPositionConversion(Vector2{0, -100}), BLACK);
-                DrawLineV(onScreenPositionConversion(Vector2{100, 0}), onScreenPositionConversion(Vector2{-100, 0}), BLACK);
+                DrawLineV(onScreenPositionConversion(Vector2{0, 100}), onScreenPositionConversion(Vector2{0, -100}), SECONDARY_COLOR);
+                DrawLineV(onScreenPositionConversion(Vector2{100, 0}), onScreenPositionConversion(Vector2{-100, 0}), SECONDARY_COLOR);
                 for (float f = -10; f <= 10; f++) {
 
                     std::string label;
                     if (static_cast<int>(f * 10) % 25 == 0) {
 
                         label = std::format("{}", f / 10); + "m";
-                        DrawText(label.c_str(), onScreenPositionConversion(Vector2{f / 10, 0}).x + 10, onScreenPositionConversion(Vector2{0, 0.01}).y, 30, LIGHTGRAY);
+                        DrawText(label.c_str(), onScreenPositionConversion(Vector2{f / 10, 0}).x + 10, onScreenPositionConversion(Vector2{0, 0.01}).y, 30, SECONDARY_COLOR);
 
                     }
-                    DrawLineV(onScreenPositionConversion(Vector2{f / 10.0f, -0.03}), onScreenPositionConversion(Vector2{f / 10.0f, 0.03}), BLACK);
-                    DrawLineV(onScreenPositionConversion(Vector2{-0.03, f / 10.0f}), onScreenPositionConversion(Vector2{0.03, f / 10.0f}), BLACK);
+                    DrawLineV(onScreenPositionConversion(Vector2{f / 10.0f, -0.01}), onScreenPositionConversion(Vector2{f / 10.0f, 0.01}), SECONDARY_COLOR);
+                    DrawLineV(onScreenPositionConversion(Vector2{-0.01, f / 10.0f}), onScreenPositionConversion(Vector2{0.01, f / 10.0f}), SECONDARY_COLOR);
                     // std::cout << "Start: <" << onScreenPositionConversion(Vector2{i, -2}).x << ", " << onScreenPositionConversion(Vector2{i, -2}).y;
 
                 }
 
-                DrawText("Experimental", onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0, -0.05}).y, 30, LIGHTGRAY);
-                DrawText("Model",        onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0,  0.01}).y, 30, LIGHTGRAY);
+                DrawText("Experimental", onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0, -0.05}).y, 30, MAIN_COLOR);
+                DrawText("Model",        onScreenPositionConversion(Vector2{-0.3, 0}).x, onScreenPositionConversion(Vector2{0,  0.01}).y, 30, MAIN_COLOR);
 
                 // Draw the carts
                 cart1.draw();
