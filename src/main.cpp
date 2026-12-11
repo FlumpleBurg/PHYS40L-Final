@@ -13,7 +13,7 @@
 
 #define DELTA_TIME 0.03 // seconds
 #define GRAVITY 9.8 // m/s^2
-#define FRICTION_COEFF -0.04
+#define FRICTION_COEFF -0.002
 #define FRICTION_FORCE_INIT -0.02834072788
 #define FRICTION_FORCE_FINAL -0.02506254676
 
@@ -56,8 +56,8 @@ public:
     int id;
 
     // Physics related stuff
+    float acceleration = FRICTION_COEFF * GRAVITY;
     float velocity = CART_MODEL_INIT_VEL;
-    float acceleration = FRICTION_COEFF * CART_MODEL_A_MASS;
     Vector2 position; // Meters
 
     bool ihateeverything = false;
@@ -284,7 +284,7 @@ int main() {
     //     "wb"
     // );
 
-    FILE* ffmpeg = _popen(
+    FILE* ffmpeg = popen(
         "ffmpeg -y -f rawvideo -pix_fmt rgba -s 1200x800 -r 60 -i - "
         "-c:v libx264 -crf 10 -preset slow -pix_fmt yuv444p output.mp4",
         "wb"
@@ -377,7 +377,7 @@ int main() {
 
     close_program:
     modelData.close();
-    if (ffmpeg) _pclose(ffmpeg);
+    if (ffmpeg) pclose(ffmpeg);
     TakeScreenshot("output.png");
     CloseWindow();
     return 0;
